@@ -100,6 +100,18 @@ describe('tokenize', () => {
     expect(tokens[1]).toEqual({ type: 'text', value: '<x>&y' })
   })
 
+  it('テキストの改行がCRLFまたはCRのときLFに統一する', () => {
+    expect(collect('<t>a\r\nb\rc\nd</t>')[1]).toEqual({ type: 'text', value: 'a\nb\nc\nd' })
+  })
+
+  it('CDATAの改行がCRLFのときLFに統一する', () => {
+    expect(collect('<t><![CDATA[a\r\nb]]></t>')[1]).toEqual({ type: 'text', value: 'a\nb' })
+  })
+
+  it('CRが数値参照で書かれているときCRを維持する', () => {
+    expect(collect('<t>a&#13;\nb</t>')[1]).toEqual({ type: 'text', value: 'a\r\nb' })
+  })
+
   it('共有文字列のリッチテキストを連結する', () => {
     const tokens = collect('<si><r><t>Hello </t></r><r><t>World</t></r></si>')
     const texts = tokens.filter((t): t is Extract<XmlToken, { type: 'text' }> => t.type === 'text')
