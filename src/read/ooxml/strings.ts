@@ -1,4 +1,4 @@
-import { tokenize } from '../io/xml.js'
+import { decodeXstring, tokenize } from '../io/xml.js'
 
 /**
  * `<rPh>`（ふりがな）内のテキストは除外する
@@ -22,7 +22,7 @@ export function parseSharedStrings(xml: string): string[] {
         if (!token.selfClosing) inText = true
       }
     } else if (token.type === 'text') {
-      if (current !== null && inText && skip === 0) current += token.value
+      if (current !== null && inText && skip === 0) current += decodeXstring(token.value)
     } else {
       if (token.name === 't') {
         inText = false

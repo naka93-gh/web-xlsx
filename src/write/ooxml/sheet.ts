@@ -2,7 +2,7 @@ import { indexToColumn } from '../../core/a1.js'
 import { dateToSerial } from '../../core/serial.js'
 import type { Cell } from '../../core/types.js'
 import { DECL, NS_MAIN } from './consts.js'
-import { escapeText } from './escape.js'
+import { escapeCellText } from './escape.js'
 import { DATE_STYLE, HEADER_STYLE } from './styles.js'
 
 function displayWidth(s: string): number {
@@ -49,7 +49,7 @@ function cellXml(ref: string, value: Cell, style: number, utc: boolean): string 
   }
 
   // 前後空白の消失を防ぐため preserve を付ける
-  return `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${escapeText(value)}</t></is></c>`
+  return `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${escapeCellText(value)}</t></is></c>`
 }
 
 function rowXml(rowIndex: number, cells: Cell[], style: number, utc: boolean): string {

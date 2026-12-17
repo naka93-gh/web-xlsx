@@ -31,6 +31,10 @@ describe('parseSharedStrings', () => {
     expect(parseSharedStrings(xml)).toEqual(['a & b < c'])
   })
 
+  it('_xHHHH_形式を含むとき対応する文字に変換する', () => {
+    expect(parseSharedStrings(sst('<si><t>a_x000D_\nb</t></si>'))).toEqual(['a\r\nb'])
+  })
+
   it('空の <si> のとき空文字列を返す', () => {
     const xml = sst('<si><t></t></si><si/><si><t>x</t></si>')
     expect(parseSharedStrings(xml)).toEqual(['', '', 'x'])

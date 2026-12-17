@@ -2,6 +2,7 @@ import { columnToIndex, MAX_COL_INDEX } from '../../core/a1.js'
 import { parseIsoDate } from '../../core/date.js'
 import { serialToDate } from '../../core/serial.js'
 import type { Cell } from '../../core/types.js'
+import { decodeXstring } from '../io/xml.js'
 import type { Styles } from './styles.js'
 
 export type RawCell = {
@@ -35,7 +36,7 @@ export function resolveCell(cell: RawCell, ctx: ResolveContext): Cell {
     case 'inlineStr':
       return cell.inlineText ?? null
     case 'str':
-      return cell.value ?? null
+      return cell.value === undefined ? null : decodeXstring(cell.value)
     case 'b':
       return cell.value === undefined ? null : cell.value !== '0'
     case 'e':

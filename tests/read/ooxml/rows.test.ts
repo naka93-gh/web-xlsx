@@ -45,6 +45,13 @@ describe('collectRows', () => {
     expect(rows[0]?.cells.get(0)).toEqual({ type: 'inlineStr', inlineText: '直書き' })
   })
 
+  it('インライン文字列が_xHHHH_形式を含むとき対応する文字に変換する', () => {
+    const rows = collectRows(
+      sheet('<row r="1"><c r="A1" t="inlineStr"><is><t>a_x0009_b</t></is></c></row>'),
+    )
+    expect(rows[0]?.cells.get(0)?.inlineText).toBe('a\tb')
+  })
+
   it('ふりがな <rPh> の本文はインライン文字列から除外する', () => {
     const rows = collectRows(
       sheet(

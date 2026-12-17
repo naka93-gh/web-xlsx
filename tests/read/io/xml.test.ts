@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeEntities, tokenize, type XmlToken } from '../../../src/read/io/xml.js'
+import { decodeEntities, decodeXstring, tokenize, type XmlToken } from '../../../src/read/io/xml.js'
 
 const collect = (xml: string): XmlToken[] => [...tokenize(xml)]
 
@@ -33,6 +33,31 @@ describe('decodeEntities', () => {
     expect(decodeEntities('&#xD800;')).toBe('&#xD800;') // 上位サロゲート
     expect(decodeEntities('&#xDFFF;')).toBe('&#xDFFF;') // 下位サロゲート
     expect(decodeEntities('&#55296;')).toBe('&#55296;') // 0xD800 を 10 進で
+  })
+})
+
+describe('decodeXstring', () => {
+  it('_xHHHH_形式のとき対応する1文字に変換する', () => {
+    expect(decodeXstring('a_x000D_b')).toBe('a\rb')
+    expect(decodeXstring('_x0031__x0032_')).toBe('12')
+    expect(decodeXstring('_xc1ef_')).toBe('쇯')
+  })
+
+  it('アンダースコアがエスケープされているとき元の文字列を復元する', () => {
+    expect(decodeXstring('_x005F_x0041_')).toBe('_x0041_')
+  })
+
+  it('サロゲートペアのとき1文字に変換する', () => {
+    expect(decodeXstring('_xD83D__xDE00_')).toBe('😀')
+  })
+
+  it('対になっていないサロゲートのとき変換せずに返却する', () => {
+    expect(decodeXstring('_xD83D_a')).toBe('_xD83D_a')
+    expect(decodeXstring('_xDE00_')).toBe('_xDE00_')
+  })
+
+  it('16進数4桁でないとき変換せずに返却する', () => {
+    expect(decodeXstring('_xZZZZ_ _x41_ _x0041')).toBe('_xZZZZ_ _x41_ _x0041')
   })
 })
 
