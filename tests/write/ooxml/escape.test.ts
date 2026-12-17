@@ -46,6 +46,11 @@ describe('escapeCellText', () => {
     expect(escapeCellText('a_x0041_b')).toBe('a_x005F_x0041_b')
   })
 
+  it('禁止文字の除去で特殊文字表記に見える並びになるとき先頭のアンダースコアを置き換える', () => {
+    expect(escapeCellText('_x00\x0041_')).toBe('_x005F_x0041_')
+    expect(escapeCellText('_x00\uD80041_')).toBe('_x005F_x0041_')
+  })
+
   it('特殊文字表記に見えないアンダースコアのとき変換せずに返却する', () => {
     expect(escapeCellText('snake_case _x41_')).toBe('snake_case _x41_')
   })
