@@ -34,6 +34,14 @@ export function decodeEntities(s: string): string {
   })
 }
 
+/**
+ * XML 1.0の規定で、パーサは改行をLFに統一する
+ * 数値参照で書かれたCR（&#13;）は対象外なので、実体参照のデコードより前に適用する
+ */
+function normalizeNewlines(s: string): string {
+  return s.indexOf('\r') === -1 ? s : s.replace(/\r\n?/g, '\n')
+}
+
 function isSpace(ch: string): boolean {
   return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r'
 }
@@ -120,7 +128,7 @@ export function* tokenize(xml: string): Generator<XmlToken> {
       const end = next === -1 ? n : next
       const raw = xml.slice(i, end)
       i = end
-      if (raw.length > 0) yield { type: 'text', value: decodeEntities(raw) }
+      if (raw.length > 0) yield { type: 'text', value: decodeEntities(normalizeNewlines(raw)) }
       continue
     }
 
@@ -131,7 +139,7 @@ export function* tokenize(xml: string): Generator<XmlToken> {
     }
     if (xml.startsWith('<![CDATA[', i)) {
       const end = xml.indexOf(']]>', i + 9)
-      const value = xml.slice(i + 9, end === -1 ? n : end)
+      const value = normalizeNewlines(xml.slice(i + 9, end === -1 ? n : end))
       i = end === -1 ? n : end + 3
       if (value.length > 0) yield { type: 'text', value }
       continue

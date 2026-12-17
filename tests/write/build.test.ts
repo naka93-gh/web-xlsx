@@ -51,6 +51,13 @@ describe('build → parse ラウンドトリップ（スキーマ無し）', () 
     expect(Object.keys(result.data[0] ?? {})).toEqual(['b', 'a'])
   })
 
+  it.each(['a\r\nb', 'a\rb', 'a\nb'])('改行を含む文字列%jのとき同じ値を読み戻す', async (text) => {
+    const result = await parse(await buildOk(build([{ 値: text }])))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.data[0]?.値).toBe(text)
+  })
+
   it('null セルは空として読み戻る', async () => {
     const bytes = await buildOk(build([{ 名前: '佐藤', メモ: null }]))
     const result = await parse(bytes)
