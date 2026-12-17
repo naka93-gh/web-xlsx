@@ -40,8 +40,10 @@ export function parseWorkbookXml(xml: string): {
   for (const token of tokenize(xml)) {
     if (token.type !== 'open') continue
     if (token.name === 'workbookPr') {
+      // 拡張情報（extLst）のx14:workbookPr等も同じlocal-nameで届く
+      // 属性の無い要素で本体の設定を上書きしないよう、属性があるときだけ更新する
       const v = token.attrs.date1904
-      date1904 = v === '1' || v === 'true'
+      if (v !== undefined) date1904 = v === '1' || v === 'true'
     } else if (token.name === 'sheet') {
       sheets.push({
         name: token.attrs.name ?? '',
