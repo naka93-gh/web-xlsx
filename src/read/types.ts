@@ -59,8 +59,7 @@ export type RowError = {
  * ```
  */
 export type ParseResult<T> =
-  | { ok: false; error: FileError }
-  | { ok: true; data: T[]; errors: RowError[] }
+  { ok: false; error: FileError } | { ok: true; data: T[]; errors: RowError[] }
 
 /**
  * ZIP 解凍サイズの上限設定（ZIP 爆弾対策）
