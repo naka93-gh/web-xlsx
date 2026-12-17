@@ -155,3 +155,15 @@ describe('実ファイル / date_1904_extlst.xlsx（1904年基準）', () => {
     ])
   })
 })
+
+describe('実ファイル / nonstandard-xml-ns-prefix.xlsx（参照IDの接頭辞）', () => {
+  it('参照IDの接頭辞がr以外のブックのとき行を返却する', async () => {
+    const result = await parse(fixture('nonstandard-xml-ns-prefix'))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.data.map((row) => ({ ...row }))).toEqual([
+      { a: 1, b: 3 },
+      { a: 2, b: 4 },
+    ])
+  })
+})

@@ -41,6 +41,16 @@ describe('parseWorkbookXml', () => {
     ])
   })
 
+  it('参照IDの接頭辞がr以外のとき参照IDを読み取る', () => {
+    const xml = `<workbook><sheets><sheet name="A" sheetId="1" ns:id="rId3"/></sheets></workbook>`
+    expect(parseWorkbookXml(xml).sheets).toEqual([{ name: 'A', rid: 'rId3' }])
+  })
+
+  it('参照ID欠落のとき空文字列を返却する', () => {
+    const xml = '<workbook><sheets><sheet name="A" sheetId="1"/></sheets></workbook>'
+    expect(parseWorkbookXml(xml).sheets).toEqual([{ name: 'A', rid: '' }])
+  })
+
   it('拡張情報にもworkbookPrがあるとき本体のdate1904を維持する', () => {
     const xml = `<workbook><workbookPr date1904="1"/><sheets/><extLst><ext>
       <x14:workbookPr defaultImageDpi="32767"/>
