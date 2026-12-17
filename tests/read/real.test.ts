@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest'
 import type { Schema } from '../../src/core/types.js'
 import { parse } from '../../src/read/parse.js'
 
-// 実ファイル fixture（openpyxl 生成。自前 writer を通さない独立した本物の OOXML）。
+// 実ファイル fixture（自前 writer を通さない独立した本物の OOXML）。
 // [Content_Types].xml・docProps・完全な名前空間・numFmt 由来の日付・t="n"/t="b" など
-// 自前 buildXlsx に無い実構造で parser を検証する。生成元は tests/fixtures/generate.py
+// 自前 buildXlsx に無い実構造で parser を検証する。生成元・入手元は tests/fixtures/README.md
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../fixtures')
 
 /** fixture を tight な Uint8Array として読む（Buffer のプール共有を避ける） */
@@ -139,5 +139,19 @@ describe('実ファイル / edge.xlsx（テキスト ID・空白・空セル）'
     if (!result.ok) return
     expect(result.data[0]?.id).toBe('1234567890123456789')
     expect(result.data[1]?.id).toBe('0042')
+  })
+})
+
+describe('実ファイル / date_1904_extlst.xlsx（1904年基準）', () => {
+  it('拡張情報を持つ1904年基準のブックのとき正しい日付を返却する', async () => {
+    const result = await parse(fixture('date_1904_extlst'), {
+      options: { header: false, utc: true },
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.data.slice(0, 2)).toEqual([
+      [new Date('2021-01-01T00:00:00Z'), 15],
+      [new Date('2021-01-02T00:00:00Z'), 16],
+    ])
   })
 })

@@ -21,7 +21,20 @@ web-xlsx 自身の writer を**通さない**、独立した生成元（[openpyx
 > （`sharedStrings.xml`）パスはここでは踏まない。そちらは
 > `tests/read/ooxml/strings.test.ts` と `tests/read/parse.test.ts` がカバーする。
 
+## 外部から取得したファイル
+
+| ファイル | 主眼 | 入手元 |
+|---|---|---|
+| `date_1904_extlst.xlsx` | 1904年基準で、拡張情報にも`workbookPr`があるブック（LibreOffice製） | [calamine]の`tests/`（コミット`89850f2`） |
+
+MITライセンス。全文は`LICENSE-calamine`に置いている。
+作成者名やフォルダのパスが入っていないことを確認してから追加する。
+
+[calamine]: https://github.com/tafia/calamine
+
 ## 再生成
+
+この節の対象は`generate.py`で生成した3ファイル。
 
 バイナリは commit 済みで、テスト実行に Python は不要。中身を変えるときだけ再生成する:
 

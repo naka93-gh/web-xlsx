@@ -41,6 +41,13 @@ describe('parseWorkbookXml', () => {
     ])
   })
 
+  it('拡張情報にもworkbookPrがあるとき本体のdate1904を維持する', () => {
+    const xml = `<workbook><workbookPr date1904="1"/><sheets/><extLst><ext>
+      <x14:workbookPr defaultImageDpi="32767"/>
+    </ext></extLst></workbook>`
+    expect(parseWorkbookXml(xml).date1904).toBe(true)
+  })
+
   it('date1904 が無いとき false を返す', () => {
     expect(parseWorkbookXml('<workbook><sheets/></workbook>').date1904).toBe(false)
   })
