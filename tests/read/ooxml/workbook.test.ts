@@ -46,6 +46,12 @@ describe('parseWorkbookXml', () => {
     expect(parseWorkbookXml(xml).sheets).toEqual([{ name: 'A', rid: 'rId3' }])
   })
 
+  it('r:idと別の:id属性があるときr:idを優先する', () => {
+    const xml =
+      '<workbook><sheets><sheet name="A" sheetId="1" foo:id="x" r:id="rId1"/></sheets></workbook>'
+    expect(parseWorkbookXml(xml).sheets).toEqual([{ name: 'A', rid: 'rId1' }])
+  })
+
   it('参照ID欠落のとき空文字列を返却する', () => {
     const xml = '<workbook><sheets><sheet name="A" sheetId="1"/></sheets></workbook>'
     expect(parseWorkbookXml(xml).sheets).toEqual([{ name: 'A', rid: '' }])
