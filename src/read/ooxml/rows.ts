@@ -1,4 +1,4 @@
-import { tokenize } from '../io/xml.js'
+import { decodeXstring, tokenize } from '../io/xml.js'
 import { parseRef, type RawCell } from './cells.js'
 
 export type PresentRow = { rowNum: number; cells: Map<number, RawCell> }
@@ -81,7 +81,7 @@ export function collectRows(xml: string): PresentRow[] {
       }
     } else if (token.type === 'text') {
       if (inV) valueBuf += token.value
-      else if (inIs && inT && phonetic === 0) inlineBuf += token.value
+      else if (inIs && inT && phonetic === 0) inlineBuf += decodeXstring(token.value)
     } else {
       if (token.name === 'v') {
         inV = false

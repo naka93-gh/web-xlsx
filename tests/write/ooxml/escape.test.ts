@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { escapeAttr, escapeText } from '../../../src/write/ooxml/escape.js'
+import { escapeAttr, escapeCellText, escapeText } from '../../../src/write/ooxml/escape.js'
 
 describe('escapeText（テキストノード用）', () => {
   it('& < > と CR を実体化する', () => {
@@ -38,6 +38,20 @@ describe('escapeText（テキストノード用）', () => {
     expect(escapeText('a\uDC00b')).toBe('ab') // 単独下位
     // 😀 = U+1F600 = ペア 😀。正規の文字なので残す
     expect(escapeText('x😀y')).toBe('x😀y')
+  })
+})
+
+describe('escapeCellText', () => {
+  it('特殊文字表記に見える並びのとき先頭のアンダースコアを置き換える', () => {
+    expect(escapeCellText('a_x0041_b')).toBe('a_x005F_x0041_b')
+  })
+
+  it('特殊文字表記に見えないアンダースコアのとき変換せずに返却する', () => {
+    expect(escapeCellText('snake_case _x41_')).toBe('snake_case _x41_')
+  })
+
+  it('& < > とCRを含むとき実体参照に変換する', () => {
+    expect(escapeCellText('a&b\r')).toBe('a&amp;b&#13;')
   })
 })
 

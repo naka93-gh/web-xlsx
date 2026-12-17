@@ -17,6 +17,14 @@ export function escapeText(s: string): string {
     .replace(/\r/g, '&#13;')
 }
 
+/**
+ * セルの文字列に_x0041_のような並びがあると、読み手がOOXMLの特殊文字表記とみなして別の文字に変換する
+ * 先頭のアンダースコアを_x005F_に置き換え、元の文字列のまま読めるようにする
+ */
+export function escapeCellText(s: string): string {
+  return escapeText(s.replace(/_(?=x[0-9A-Fa-f]{4}_)/g, '_x005F_'))
+}
+
 export function escapeAttr(s: string): string {
   return escapeText(s).replace(/"/g, '&quot;')
 }

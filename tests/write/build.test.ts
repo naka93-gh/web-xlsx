@@ -58,6 +58,16 @@ describe('build → parse ラウンドトリップ（スキーマ無し）', () 
     expect(result.data[0]?.値).toBe(text)
   })
 
+  it.each(['_x0041_', '_x005F_x0041_', '_x000D_', '_x0041_x0042_', '_xZZZZ_'])(
+    '特殊文字表記に見える文字列%jのとき同じ値を読み戻す',
+    async (text) => {
+      const result = await parse(await buildOk(build([{ 値: text }])))
+      expect(result.ok).toBe(true)
+      if (!result.ok) return
+      expect(result.data[0]?.値).toBe(text)
+    },
+  )
+
   it('null セルは空として読み戻る', async () => {
     const bytes = await buildOk(build([{ 名前: '佐藤', メモ: null }]))
     const result = await parse(bytes)

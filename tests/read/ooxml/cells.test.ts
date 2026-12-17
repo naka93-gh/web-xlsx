@@ -31,6 +31,10 @@ describe('resolveCell', () => {
     expect(resolveCell({ type: 'str', value: 'result' }, ctx())).toBe('result')
   })
 
+  it('数式の文字列結果が_xHHHH_形式を含むとき対応する文字に変換する', () => {
+    expect(resolveCell({ type: 'str', value: 'a_x0009_b' }, ctx())).toBe('a\tb')
+  })
+
   it('真偽値を解決する', () => {
     expect(resolveCell({ type: 'b', value: '1' }, ctx())).toBe(true)
     expect(resolveCell({ type: 'b', value: '0' }, ctx())).toBe(false)

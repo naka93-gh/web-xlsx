@@ -34,6 +34,23 @@ export function decodeEntities(s: string): string {
   })
 }
 
+// 前半はサロゲートペア、後半はサロゲート以外の1文字
+const XSTRING_ESCAPE =
+  /_x[Dd][89ABab][0-9A-Fa-f]{2}__x[Dd][C-Fc-f][0-9A-Fa-f]{2}_|_x(?![Dd][89A-Fa-f])[0-9A-Fa-f]{4}_/g
+
+/**
+ * OOXMLの文字列型（ST_Xstring）は、XMLに直接書けない文字を_xHHHH_で表す
+ * 対になっていないサロゲートは、{@link decodeEntities}と同じく変換せずに残す
+ */
+export function decodeXstring(s: string): string {
+  if (s.indexOf('_x') === -1) return s
+  return s.replace(XSTRING_ESCAPE, (escaped) =>
+    escaped.replace(/_x(.{4})_/g, (_, hex: string) =>
+      String.fromCharCode(Number.parseInt(hex, 16)),
+    ),
+  )
+}
+
 /**
  * XML 1.0の規定で、パーサは改行をLFに統一する
  * 数値参照で書かれたCR（&#13;）は対象外なので、実体参照のデコードより前に適用する
