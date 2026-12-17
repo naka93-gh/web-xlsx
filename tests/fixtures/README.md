@@ -26,6 +26,7 @@ web-xlsx 自身の writer を**通さない**、独立した生成元（[openpyx
 | ファイル | 主眼 | 入手元 |
 |---|---|---|
 | `date_1904_extlst.xlsx` | 1904年基準で、拡張情報にも`workbookPr`があるブック（LibreOffice製） | [calamine]の`tests/`（コミット`89850f2`） |
+| `nonstandard-xml-ns-prefix.xlsx` | シートの参照IDが`r:id`でなく`ns:id`のブック | 同上 |
 
 MITライセンス。全文は`LICENSE-calamine`に置いている。
 作成者名やフォルダのパスが入っていないことを確認してから追加する。

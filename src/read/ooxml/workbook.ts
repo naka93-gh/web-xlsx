@@ -45,10 +45,9 @@ export function parseWorkbookXml(xml: string): {
       const v = token.attrs.date1904
       if (v !== undefined) date1904 = v === '1' || v === 'true'
     } else if (token.name === 'sheet') {
-      sheets.push({
-        name: token.attrs.name ?? '',
-        rid: token.attrs['r:id'] ?? '',
-      })
+      // relationshipsの接頭辞はrとは限らない（ns:id等）
+      const rid = Object.entries(token.attrs).find(([key]) => key.endsWith(':id'))?.[1]
+      sheets.push({ name: token.attrs.name ?? '', rid: rid ?? '' })
     }
   }
   return { sheets, date1904 }
